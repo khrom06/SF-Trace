@@ -74,9 +74,9 @@
   const S1 = state("light.a", "on", { friendly_name: "Friendly" });
   eq(X.name(S1, "light.a"), "Friendly", "name: friendly_name without helper"); eq(X.name(S1, "light.a", {}), "Friendly", "name: hass without helper");
   eq(X.name(state("light.b", "on"), "light.b"), "light.b", "name: entity id when nothing else");
-  let args; const fmt = (s, comp, opt) => { args = [s, comp, opt]; return "Hall · Lamp"; };
+  let args; const fmt = (...a) => { args = a; return "Hall · Lamp"; };
   eq(X.name(S1, "light.a", { formatEntityName: fmt }), "Hall · Lamp", "name: helper result used");
-  eq(args[1], [{ type: "device" }, { type: "entity" }], "name: documented components"); eq(args[2], { separator: " · " }, "name: documented separator"); check(args[0] === S1, "name: state object passed");
+  eq(args.length, 1, "name: helper called with the state only (frontend default components, no forced list or separator)"); check(args[0] === S1, "name: state object passed");
   eq(X.name(S1, "light.a", { formatEntityName() { throw new Error("x"); } }), "Friendly", "name: throwing helper -> friendly_name");
   for (const bad of ["", "  ", null, undefined, 5, {}]) eq(X.name(S1, "light.a", { formatEntityName: () => bad }), "Friendly", "name: helper returning " + JSON.stringify(bad) + " -> friendly_name");
   eq(X.name(undefined, "light.z", { formatEntityName: fmt }), "light.z", "name: no state -> id, helper not called");
@@ -148,6 +148,7 @@
     el = mount("sf-trace-card", { entities: ["light.a", "light.ghost"], theme }, ha); el.style.width = "420px"; await sleep(50);
     const cs = getComputedStyle(el), bgs = [0, 1, 2].map((i) => hex(cs.getPropertyValue("--sf-bg" + i).trim()));
     check(bgs.every((b) => Number.isFinite(b.r)), theme + ": background tokens readable");
+    for (const n of q(el, ".row, button")) check(parseFloat(getComputedStyle(n).minHeight) >= 44, theme + ": min-height of " + n.localName + "." + n.className + " is " + getComputedStyle(n).minHeight);
     for (const n of q(el, ".row")) { check(n.getBoundingClientRect().height >= 43.9, theme + ": row height " + n.getBoundingClientRect().height); check(!!n.getAttribute("aria-label"), theme + ": row has an aria-label"); }
     for (const n of q(el, "button")) check(n.getBoundingClientRect().height >= 43.9, theme + ": button height " + n.getBoundingClientRect().height);
     check(q(el, "[role=group][aria-label]").length === 1, theme + ": filter group labelled"); check(q(el, "button[aria-pressed]").length === 4, theme + ": toggle state exposed");

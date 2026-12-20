@@ -67,7 +67,7 @@ The visual editor covers every option below. In YAML:
 ```yaml
 type: custom:sf-trace-card
 title: Who did that?            # optional
-entities:                       # what to trace (or use `entity:` for a single one)
+entities:                       # what to trace: entity ids (or use `entity:` for a single one)
   - climate.nursery
   - light.hall
   - switch.towel_heater
@@ -94,9 +94,11 @@ Filter buttons narrow the list to *People*, *Automations* or *Devices*. Tap a ro
 * **Logbook**: Home Assistant's own history of state changes (*Logbook* in the sidebar). The card reads it; it does not keep a history of its own.
 * **Context**: the small record attached to every change that says what triggered it (a person's tap in the app, an automation, a service call…). A change with no context was reported by the device itself.
 
-**Names.** An entity is shown the way Home Assistant 2026.4+ names it in its own cards (device + entity name, through `hass.formatEntityName`); older versions use the entity's `friendly_name`. People are resolved from `person.*` entities. For other users (Node-RED, the Supervisor, add-ons…) the card also tries the admin-only user list; if you are not an administrator those show as "someone".
+**`entities` takes entity ids only** (plain strings). Anything else in the list is ignored by the card, and the visual editor drops it the first time you edit the list.
 
-Languages: en, fr, es, de, nl, it, pt, pl, ru, zh, ar (right-to-left for Arabic), the same eleven as SF Cards. The card follows the Home Assistant language; set `language: xx` on a card to force one.
+**Names.** An entity is shown the way Home Assistant 2026.4+ names it in its own cards (the frontend's `hass.formatEntityName` helper, with its default naming, so the result is the same as in the tile card); older versions use the entity's `friendly_name`. People are resolved from `person.*` entities. For other users (Node-RED, the Supervisor, add-ons…) the card also tries the admin-only user list; if you are not an administrator those show as "someone".
+
+Languages: en, fr, es, de, nl, it, pt, pl, ru, zh, ar (right-to-left for Arabic), the same eleven as SF Cards. The card follows the Home Assistant language; set `language: xx` on a card to force one. **The translations other than French and English were written by Claude and have not been reviewed by native speakers**: corrections are very welcome (a pull request on the `TR_I18N` table in `src/20-card.js`).
 
 ## Troubleshooting
 
@@ -121,7 +123,7 @@ Languages: en, fr, es, de, nl, it, pt, pl, ru, zh, ar (right-to-left for Arabic)
 ## Tests
 
 ```bash
-./test/run.sh   # build check + lint + 965 render checks in headless Chrome, including a real logbook entry shape
+./test/run.sh   # build check + lint + 982 render checks in headless Chrome, including a real logbook entry shape
 ```
 
 ---

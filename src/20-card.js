@@ -92,7 +92,7 @@ class SFTraceCard extends SFCard {
     .who { --k:var(--sf-cyan-rgb); font-size:12px; padding:3px 10px; border-radius:20px; color:var(--sf-text); border:1px solid rgb(var(--k)); background:rgb(var(--k) / .14); white-space:nowrap; max-width:46vw; overflow:hidden; text-overflow:ellipsis; }
     .who.automation, .who.entity { --k:var(--sf-amber-rgb); } .who.service { --k:var(--sf-violet-rgb); } .who.device { --k:var(--sf-fg-rgb); background:transparent; border-style:dashed; }
     .det { grid-column:2 / 4; color:var(--sf-dim); font-size:12px; line-height:1.5; margin-top:-2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .err { color:var(--sf-text); border-color:var(--sf-red); margin:0 0 8px; }
+    .err { margin:0 0 8px; }
     .empty { font-size:13px; line-height:1.5; }`; }
   body() {
     const L = this._lang(), t = (k, v) => sfT(TR_I18N, L, k, v), c = this._cfg, hass = this._hass;

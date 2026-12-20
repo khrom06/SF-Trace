@@ -29,5 +29,23 @@ for (const f of srcFiles.filter((x) => x !== "00-kit.js")) {
   });
 }
 
+// 3. Contrast: every colour token that can colour TEXT must keep at least 4.5:1 (WCAG AA) against the three background tokens, in both themes.
+// --sf-grey is decorative (borders, dashes) and is never allowed as a text colour.
+{
+  const kit = fs.readFileSync(path.join(srcDir, "00-kit.js"), "utf8");
+  const theme = (name) => { const m = kit.match(new RegExp("const " + name + " = `([^`]*)`")); const o = {}; if (m) for (const t of m[1].matchAll(/--sf-([\w-]+):\s*(#[0-9a-fA-F]{3,6})\b/g)) o[t[1]] = t[2].length === 4 ? "#" + [1, 2, 3].map((i) => t[2][i] + t[2][i]).join("") : t[2]; return o; };
+  const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  for (const [label, v] of [["dark", theme("SF_VARS_DARK")], ["light", theme("SF_VARS_LIGHT")]]) {
+    if (!v.bg0 || !v.cyan) { bad.push(`contrast: cannot read the ${label} tokens from 00-kit.js`); continue; }
+    for (const t of ["cyan", "amber", "red", "green", "violet", "text", "dim", "strong"])
+      for (const b of ["bg0", "bg1", "bg2"]) { const r = ratio(v[t], v[b]); if (r < 4.5) bad.push(`contrast: --sf-${t} (${v[t]}) on --sf-${b} (${v[b]}) is ${r.toFixed(2)}:1 in the ${label} theme (needs 4.5:1)`); }
+  }
+  lines.forEach((l, i) => { if (/(^|[^-\w])color\s*:\s*var\(--sf-grey\)/.test(l)) bad.push(`${at(i)}: --sf-grey used as a text colour (it does not reach 4.5:1)`); });
+}
+
+// 4. No text under 12 px.
+lines.forEach((l, i) => { for (const m of l.matchAll(/font-size\s*:\s*(\d+(?:\.\d+)?)px/g)) if (parseFloat(m[1]) < 12) bad.push(`${at(i)}: font-size ${m[1]}px is under 12px`); });
+
 if (bad.length) { console.log("FAIL lint: " + bad.length + " problem(s)"); bad.forEach((b) => console.log(" - " + b)); process.exit(1); }
 console.log("OK: reliability rules respected");
