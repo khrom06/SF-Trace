@@ -1,24 +1,60 @@
 const TR_I18N = {
   en: { title: "Who did that?", all: "All", people: "People", automations: "Automations", devices: "Devices", none: "No change in the last {h} h", loading: "Loading…",
-        err: "Could not read the logbook", device: "the device itself", user: "someone", ago: "{age} ago", via: "via" },
+        err: "Could not read the logbook", device: "the device itself", user: "someone", ago: "{age} ago", via: "via",
+        welcome: "Choose what to trace: in the card editor, add the entities (a lock, a door, a light…) whose changes you want to explain.", missing: "Entity not found: {id}",
+        ed_title: "Title", ed_entities: "Entities to trace", ed_hours: "Hours to look back", ed_limit: "Rows shown", ed_theme: "Theme", ed_auto: "Automatic", ed_dark: "Dark", ed_light: "Light" },
   fr: { title: "Qui a fait ça ?", all: "Tout", people: "Personnes", automations: "Automatisations", devices: "Appareils", none: "Aucun changement ces {h} dernières heures", loading: "Chargement…",
-        err: "Journal illisible", device: "l'appareil lui-même", user: "quelqu'un", ago: "il y a {age}", via: "via" },
+        err: "Journal illisible", device: "l'appareil lui-même", user: "quelqu'un", ago: "il y a {age}", via: "via",
+        welcome: "Choisissez quoi tracer : dans l'éditeur de la carte, ajoutez les entités (une serrure, une porte, une lumière…) dont vous voulez expliquer les changements.", missing: "Entité introuvable : {id}",
+        ed_title: "Titre", ed_entities: "Entités à tracer", ed_hours: "Heures à remonter", ed_limit: "Lignes affichées", ed_theme: "Thème", ed_auto: "Automatique", ed_dark: "Sombre", ed_light: "Clair" },
   de: { title: "Wer war das?", all: "Alle", people: "Personen", automations: "Automationen", devices: "Geräte", none: "Keine Änderung in den letzten {h} h", loading: "Lädt…",
-        err: "Logbuch nicht lesbar", device: "das Gerät selbst", user: "jemand", ago: "vor {age}", via: "über" },
+        err: "Logbuch nicht lesbar", device: "das Gerät selbst", user: "jemand", ago: "vor {age}", via: "über",
+        welcome: "Wählen Sie, was nachverfolgt werden soll: Fügen Sie im Karteneditor die Entitäten (ein Schloss, eine Tür, ein Licht …) hinzu, deren Änderungen Sie erklären möchten.", missing: "Entität nicht gefunden: {id}",
+        ed_title: "Titel", ed_entities: "Zu verfolgende Entitäten", ed_hours: "Stunden zurück", ed_limit: "Angezeigte Zeilen", ed_theme: "Design", ed_auto: "Automatisch", ed_dark: "Dunkel", ed_light: "Hell" },
   es: { title: "¿Quién lo hizo?", all: "Todo", people: "Personas", automations: "Automatizaciones", devices: "Dispositivos", none: "Sin cambios en las últimas {h} h", loading: "Cargando…",
-        err: "No se puede leer el registro", device: "el propio dispositivo", user: "alguien", ago: "hace {age}", via: "vía" },
-  nl: {"title": "Wie deed dat?", "all": "Alles", "people": "Personen", "automations": "Automatiseringen", "devices": "Apparaten", "none": "Geen wijziging in de afgelopen {h} u", "loading": "Laden…", "err": "Logboek niet leesbaar", "device": "het apparaat zelf", "user": "iemand", "ago": "{age} geleden", "via": "via"},
-  it: {"title": "Chi l'ha fatto?", "all": "Tutto", "people": "Persone", "automations": "Automazioni", "devices": "Dispositivi", "none": "Nessuna modifica nelle ultime {h} h", "loading": "Caricamento…", "err": "Registro illeggibile", "device": "il dispositivo stesso", "user": "qualcuno", "ago": "{age} fa", "via": "tramite"},
-  pt: {"title": "Quem fez isto?", "all": "Tudo", "people": "Pessoas", "automations": "Automações", "devices": "Dispositivos", "none": "Sem alterações nas últimas {h} h", "loading": "A carregar…", "err": "Registo ilegível", "device": "o próprio dispositivo", "user": "alguém", "ago": "há {age}", "via": "via"},
-  pl: {"title": "Kto to zrobił?", "all": "Wszystko", "people": "Osoby", "automations": "Automatyzacje", "devices": "Urządzenia", "none": "Brak zmian w ostatnich {h} h", "loading": "Ładowanie…", "err": "Nie można odczytać dziennika", "device": "samo urządzenie", "user": "ktoś", "ago": "{age} temu", "via": "przez"},
-  ru: {"title": "Кто это сделал?", "all": "Все", "people": "Люди", "automations": "Автоматизации", "devices": "Устройства", "none": "Нет изменений за последние {h} ч", "loading": "Загрузка…", "err": "Не удалось прочитать журнал", "device": "само устройство", "user": "кто-то", "ago": "{age} назад", "via": "через"},
-  zh: {"title": "是谁做的？", "all": "全部", "people": "人员", "automations": "自动化", "devices": "设备", "none": "过去 {h} 小时内没有变化", "loading": "加载中…", "err": "无法读取日志", "device": "设备自身", "user": "某人", "ago": "{age}前", "via": "通过"},
-  ar: {"title": "من فعل ذلك؟", "all": "الكل", "people": "الأشخاص", "automations": "الأتمتة", "devices": "الأجهزة", "none": "لا تغييرات خلال آخر {h} ساعة", "loading": "جارٍ التحميل…", "err": "تعذّرت قراءة السجل", "device": "الجهاز نفسه", "user": "شخص ما", "ago": "منذ {age}", "via": "عبر"},
+        err: "No se puede leer el registro", device: "el propio dispositivo", user: "alguien", ago: "hace {age}", via: "vía",
+        welcome: "Elija qué rastrear: en el editor de la tarjeta, añada las entidades (una cerradura, una puerta, una luz…) cuyos cambios quiere explicar.", missing: "Entidad no encontrada: {id}",
+        ed_title: "Título", ed_entities: "Entidades a rastrear", ed_hours: "Horas hacia atrás", ed_limit: "Filas mostradas", ed_theme: "Tema", ed_auto: "Automático", ed_dark: "Oscuro", ed_light: "Claro" },
+  nl: { title: "Wie deed dat?", all: "Alles", people: "Personen", automations: "Automatiseringen", devices: "Apparaten", none: "Geen wijziging in de afgelopen {h} u", loading: "Laden…",
+        err: "Logboek niet leesbaar", device: "het apparaat zelf", user: "iemand", ago: "{age} geleden", via: "via",
+        welcome: "Kies wat je wilt volgen: voeg in de kaarteditor de entiteiten toe (een slot, een deur, een lamp…) waarvan je de wijzigingen wilt verklaren.", missing: "Entiteit niet gevonden: {id}",
+        ed_title: "Titel", ed_entities: "Te volgen entiteiten", ed_hours: "Uren terug", ed_limit: "Getoonde rijen", ed_theme: "Thema", ed_auto: "Automatisch", ed_dark: "Donker", ed_light: "Licht" },
+  it: { title: "Chi l'ha fatto?", all: "Tutto", people: "Persone", automations: "Automazioni", devices: "Dispositivi", none: "Nessuna modifica nelle ultime {h} h", loading: "Caricamento…",
+        err: "Registro illeggibile", device: "il dispositivo stesso", user: "qualcuno", ago: "{age} fa", via: "tramite",
+        welcome: "Scegli cosa tracciare: nell'editor della scheda, aggiungi le entità (una serratura, una porta, una luce…) di cui vuoi spiegare i cambiamenti.", missing: "Entità non trovata: {id}",
+        ed_title: "Titolo", ed_entities: "Entità da tracciare", ed_hours: "Ore indietro", ed_limit: "Righe mostrate", ed_theme: "Tema", ed_auto: "Automatico", ed_dark: "Scuro", ed_light: "Chiaro" },
+  pt: { title: "Quem fez isto?", all: "Tudo", people: "Pessoas", automations: "Automações", devices: "Dispositivos", none: "Sem alterações nas últimas {h} h", loading: "A carregar…",
+        err: "Registo ilegível", device: "o próprio dispositivo", user: "alguém", ago: "há {age}", via: "via",
+        welcome: "Escolha o que rastrear: no editor do cartão, adicione as entidades (uma fechadura, uma porta, uma luz…) cujas alterações quer explicar.", missing: "Entidade não encontrada: {id}",
+        ed_title: "Título", ed_entities: "Entidades a rastrear", ed_hours: "Horas a recuar", ed_limit: "Linhas apresentadas", ed_theme: "Tema", ed_auto: "Automático", ed_dark: "Escuro", ed_light: "Claro" },
+  pl: { title: "Kto to zrobił?", all: "Wszystko", people: "Osoby", automations: "Automatyzacje", devices: "Urządzenia", none: "Brak zmian w ostatnich {h} h", loading: "Ładowanie…",
+        err: "Nie można odczytać dziennika", device: "samo urządzenie", user: "ktoś", ago: "{age} temu", via: "przez",
+        welcome: "Wybierz, co śledzić: w edytorze karty dodaj encje (zamek, drzwi, światło…), których zmiany chcesz wyjaśnić.", missing: "Nie znaleziono encji: {id}",
+        ed_title: "Tytuł", ed_entities: "Śledzone encje", ed_hours: "Godzin wstecz", ed_limit: "Wyświetlane wiersze", ed_theme: "Motyw", ed_auto: "Automatycznie", ed_dark: "Ciemny", ed_light: "Jasny" },
+  ru: { title: "Кто это сделал?", all: "Все", people: "Люди", automations: "Автоматизации", devices: "Устройства", none: "Нет изменений за последние {h} ч", loading: "Загрузка…",
+        err: "Не удалось прочитать журнал", device: "само устройство", user: "кто-то", ago: "{age} назад", via: "через",
+        welcome: "Выберите, что отслеживать: в редакторе карточки добавьте сущности (замок, дверь, свет…), изменения которых нужно объяснить.", missing: "Сущность не найдена: {id}",
+        ed_title: "Заголовок", ed_entities: "Отслеживаемые сущности", ed_hours: "Часов назад", ed_limit: "Строк на экране", ed_theme: "Тема", ed_auto: "Авто", ed_dark: "Тёмная", ed_light: "Светлая" },
+  zh: { title: "是谁做的？", all: "全部", people: "人员", automations: "自动化", devices: "设备", none: "过去 {h} 小时内没有变化", loading: "加载中…",
+        err: "无法读取日志", device: "设备自身", user: "某人", ago: "{age}前", via: "通过",
+        welcome: "选择要追踪的内容：在卡片编辑器中添加实体（门锁、门、灯……），以说明它们的变化来源。", missing: "未找到实体：{id}",
+        ed_title: "标题", ed_entities: "要追踪的实体", ed_hours: "回溯小时数", ed_limit: "显示行数", ed_theme: "主题", ed_auto: "自动", ed_dark: "深色", ed_light: "浅色" },
+  ar: { title: "من فعل ذلك؟", all: "الكل", people: "الأشخاص", automations: "الأتمتة", devices: "الأجهزة", none: "لا تغييرات خلال آخر {h} ساعة", loading: "جارٍ التحميل…",
+        err: "تعذّرت قراءة السجل", device: "الجهاز نفسه", user: "شخص ما", ago: "منذ {age}", via: "عبر",
+        welcome: "اختر ما تريد تتبعه: أضف في محرر البطاقة الكيانات (قفل، باب، ضوء…) التي تريد معرفة سبب تغيّرها.", missing: "الكيان غير موجود: {id}",
+        ed_title: "العنوان", ed_entities: "الكيانات المراد تتبعها", ed_hours: "ساعات للرجوع", ed_limit: "عدد الصفوف", ed_theme: "السمة", ed_auto: "تلقائي", ed_dark: "داكن", ed_light: "فاتح" },
 };
 const TR_MIN_INTERVAL = 15000;   // never query the logbook more often than this, however many state changes arrive
 
 class SFTraceCard extends SFCard {
-  static getStubConfig() { return { entities: [], hours: 24 }; }
+  // Pre-filled with real entities of the user's instance (a lock, a door/window sensor, a person) so a freshly added card is not empty.
+  static getStubConfig(hass) {
+    const st = (hass && hass.states) || {}, ids = Object.keys(st).filter((id) => st[id] && st[id].state !== "unavailable");
+    const opening = (id) => id.startsWith("binary_sensor.") && ["door", "window", "opening", "garage_door"].includes(st[id].attributes && st[id].attributes.device_class);
+    const list = [ids.find((id) => id.startsWith("lock.")), ids.find(opening), ids.find((id) => id.startsWith("person."))].filter(Boolean);
+    return { entities: list, hours: 24 };
+  }
+  static async getConfigElement() { await sfLoadHaForm(); return document.createElement("sf-trace-card-editor"); }
   normalize(c) {
     const list = [].concat(c.entities || [], c.entity || []).filter((x) => typeof x === "string");
     this._group = "all"; this._events = []; this._error = false; this._inflight = false; this._dirty = true; this._last = 0; this._extraUsers = null; this._adminTried = false;
@@ -46,32 +82,41 @@ class SFTraceCard extends SFCard {
       .finally(() => { this._inflight = false; super._draw(); });
   }
   get css() { return `
-    .flt { display:flex; flex-wrap:wrap; gap:6px; margin:-4px 0 10px; } .flt button { font-size:11px; padding:3px 10px; border-radius:20px; }
+    .flt { display:flex; flex-wrap:wrap; gap:6px; margin:-4px 0 10px; } .flt button { font-size:12px; min-height:44px; padding:3px 14px; border-radius:22px; }
     .flt button.on { background:rgb(var(--sf-cyan-rgb) / .28); border-color:var(--sf-cyan); color:var(--sf-strong); }
-    .row { display:grid; grid-template-columns:minmax(76px,max-content) 1fr auto; gap:4px 10px; align-items:center; padding:8px 4px; border-top:1px solid rgb(var(--sf-cyan-rgb) / .12); }
+    .row { display:grid; grid-template-columns:minmax(76px,max-content) 1fr auto; gap:4px 10px; align-items:center; padding:8px 4px; min-height:44px; border-top:1px solid rgb(var(--sf-cyan-rgb) / .12); }
     .row:first-of-type { border-top:0; } .row:hover { background:rgb(var(--sf-cyan-rgb) / .06); }
-    .t { color:var(--sf-dim); font-size:11px; line-height:1.2; white-space:nowrap; } .t b { display:block; color:var(--sf-text); font-weight:400; font-size:12px; }
-    .nm { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--sf-strong); } .nm small { color:var(--sf-dim); margin-left:6px; }
-    .who { font-size:11px; padding:2px 9px; border-radius:20px; border:1px solid currentColor; white-space:nowrap; max-width:46vw; overflow:hidden; text-overflow:ellipsis; }
-    .who.user { color:var(--sf-cyan); } .who.automation, .who.entity { color:var(--sf-amber); } .who.service { color:var(--sf-violet); } .who.device { color:var(--sf-grey); }
-    .det { grid-column:2 / 4; color:var(--sf-dim); font-size:10.5px; line-height:1.6; margin-top:-2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }`; }
+    .t { color:var(--sf-dim); font-size:12px; line-height:1.3; white-space:nowrap; } .t b { display:block; color:var(--sf-text); font-weight:400; font-size:13px; }
+    .nm { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--sf-strong); } .nm small { color:var(--sf-dim); font-size:12px; margin-inline-start:6px; }
+    /* The chip text stays on the main text colour (readable on both themes); the origin kind is carried by the border and a light tint. */
+    .who { --k:var(--sf-cyan-rgb); font-size:12px; padding:3px 10px; border-radius:20px; color:var(--sf-text); border:1px solid rgb(var(--k)); background:rgb(var(--k) / .14); white-space:nowrap; max-width:46vw; overflow:hidden; text-overflow:ellipsis; }
+    .who.automation, .who.entity { --k:var(--sf-amber-rgb); } .who.service { --k:var(--sf-violet-rgb); } .who.device { --k:var(--sf-fg-rgb); background:transparent; border-style:dashed; }
+    .det { grid-column:2 / 4; color:var(--sf-dim); font-size:12px; line-height:1.5; margin-top:-2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .err { color:var(--sf-text); border-color:var(--sf-red); margin:0 0 8px; }
+    .empty { font-size:13px; line-height:1.5; }`; }
   body() {
-    const L = this._lang(), t = (k, v) => sfT(TR_I18N, L, k, v), c = this._cfg;
-    if (!c.entities.length) return `<div class="empty">entities: [ … ]</div>`;
-    const users = trUsers(this._hass ? this._hass.states : {}, this._extraUsers);
-    const names = {}; for (const id of c.entities) { const s = this._hass && this._hass.states[id]; if (s) names[id] = sfName(s, id); }
+    const L = this._lang(), t = (k, v) => sfT(TR_I18N, L, k, v), c = this._cfg, hass = this._hass;
+    if (!c.entities.length) return `<div class="empty" role="note">${sfEsc(t("welcome"))}</div>`;
+    const states = hass ? hass.states || {} : {};
+    const nameOf = (s, id) => sfName(s, id, hass);
+    const users = trUsers(states, this._extraUsers, nameOf);
+    const names = {}; for (const id of c.entities) { const s = states[id]; if (s) names[id] = nameOf(s, id); }
+    const missing = hass ? c.entities.filter((id) => !states[id]) : [];
     const rows = trRows(this._events, { users, group: this._group, limit: c.limit, entities: new Set(c.entities), names });
     const now = Date.now();
-    let h = `<div class="flt">${["all", "people", "automations", "devices"].map((g) => `<button data-act="grp" data-g="${g}" class="${this._group === g ? "on" : ""}" aria-pressed="${this._group === g}">${sfEsc(t(g))}</button>`).join("")}</div>`;
-    if (this._error) h += `<div class="err">${sfEsc(t("err"))}</div>`;
-    if (!rows.length) return h + `<div class="empty">${sfEsc(this._inflight && !this._events.length ? t("loading") : t("none", { h: c.hours }))}</div>`;
+    let h = `<div class="flt" role="group" aria-label="${sfEsc(this.title())}">${["all", "people", "automations", "devices"].map((g) => `<button data-act="grp" data-g="${g}" class="${this._group === g ? "on" : ""}" aria-pressed="${this._group === g ? "true" : "false"}">${sfEsc(t(g))}</button>`).join("")}</div>`;
+    if (this._error) h += `<div class="err" role="alert">${sfEsc(t("err"))}</div>`;
+    for (const id of missing.slice(0, 5)) h += `<div class="err" role="alert">${sfEsc(t("missing", { id }))}</div>`;
+    if (missing.length > 5) h += `<div class="err">+${sfEsc(String(missing.length - 5))}</div>`;
+    if (!rows.length) return h + (missing.length === c.entities.length ? "" : `<div class="empty">${sfEsc(this._inflight && !this._events.length ? t("loading") : t("none", { h: c.hours }))}</div>`);
     for (const r of rows) {
       const o = r.origin, d = new Date(r.t);
       const label = o.kind === "device" ? t("device") : o.kind === "user" && o.unknown ? t("user") : o.label;
       const hh = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-      h += `<div class="row" data-act="info" data-id="${sfEsc(r.id)}" role="button" tabindex="0">
-        <span class="t"><b>${hh}</b>${sfEsc(t("ago", { age: sfAge((now - r.t) / 1000) }))}</span>
-        <span class="nm">${sfEsc(r.name)}<small>${sfEsc(r.what)}</small></span><span class="who ${o.kind}" title="${sfEsc(o.detail)}">${sfEsc(label)}</span>
+      const ago = t("ago", { age: sfAge((now - r.t) / 1000) });
+      h += `<div class="row" data-act="info" data-id="${sfEsc(r.id)}" role="button" tabindex="0" aria-label="${sfEsc(`${r.name} ${r.what}, ${label}${o.detail ? " (" + o.detail + ")" : ""}, ${hh}, ${ago}`)}">
+        <span class="t"><b>${sfEsc(hh)}</b>${sfEsc(ago)}</span>
+        <span class="nm">${sfEsc(r.name)}<small>${sfEsc(r.what)}</small></span><span class="who ${sfEsc(o.kind)}" title="${sfEsc(o.detail)}">${sfEsc(label)}</span>
         ${o.detail ? `<span class="det">${o.kind === "user" ? sfEsc(t("via")) + " " : ""}${sfEsc(o.detail)}</span>` : ""}</div>`;
     }
     return h;
@@ -82,4 +127,4 @@ class SFTraceCard extends SFCard {
   }
 }
 sfRegister("sf-trace-card", SFTraceCard, "SF Trace", "Shows who or what changed an entity: a person, an automation, a service call, or the device itself.");
-window.__sfTrace = { i18n: TR_I18N, origin: trOrigin, rows: trRows, users: trUsers, when: trWhen };   // exposed for the test page only
+window.__sfTrace = { i18n: TR_I18N, origin: trOrigin, rows: trRows, users: trUsers, when: trWhen, name: sfName };   // exposed for the test page only

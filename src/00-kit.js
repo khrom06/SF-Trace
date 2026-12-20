@@ -55,7 +55,15 @@ const sfAge = (sec) => {
   const h = Math.floor(m / 60); if (h < 48) return h + " h " + String(m % 60).padStart(2, "0");
   return Math.floor(h / 24) + " d " + (h % 24) + " h";
 };
-const sfName = (st, id) => (st && st.attributes && st.attributes.friendly_name) || id;
+// Display name of an entity. Home Assistant 2026.4+ exposes hass.formatEntityName(stateObj, [{type:"device"},{type:"entity"}], {separator})
+// (the same helper the built-in cards use: "Thermostat · Temperature"); `friendly_name` is being deprecated in favour of it. Older versions,
+// or a helper that throws / returns nothing, fall back to friendly_name, then to the entity id. Pass `hass` to use the helper.
+const sfName = (st, id, hass) => {
+  if (st && hass && typeof hass.formatEntityName === "function") {
+    try { const n = hass.formatEntityName(st, [{ type: "device" }, { type: "entity" }], { separator: " · " }); if (typeof n === "string" && n.trim()) return n; } catch (e) { /* fall back below */ }
+  }
+  return (st && st.attributes && st.attributes.friendly_name) || id;
+};
 const sfMoreInfo = (el, entityId) => el.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true }));
 
 // Base class. Subclasses provide: normalize(config) -> config, signature() -> string (cheap; the card re-renders only when it changes),

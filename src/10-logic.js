@@ -21,17 +21,17 @@ function trWhen(w) {
 }
 
 // Map user id -> display name, from person entities (always readable) merged with an optional admin listing.
-function trUsers(states, extra) {
+function trUsers(states, extra, nameOf) {
   const out = Object.assign({}, extra || {});
   for (const id of Object.keys(states || {})) {
-    if (id.startsWith("person.")) { const a = states[id].attributes || {}; if (a.user_id) out[a.user_id] = a.friendly_name || id; }
+    if (id.startsWith("person.")) { const a = states[id].attributes || {}; if (a.user_id) out[a.user_id] = (nameOf ? nameOf(states[id], id) : a.friendly_name) || id; }
   }
   return out;
 }
 
 const TR_GROUPS = { all: null, people: ["user"], automations: ["automation", "entity"], devices: ["device", "service"] };
 
-// entries -> rows (newest first), filtered by group, capped.
+// entries -> rows (newest first), filtered by group, capped. `names` (from the live entity, via sfName) wins over the name stored in the logbook entry.
 function trRows(entries, { users, group = "all", limit = 12, entities = null, names = {} }) {
   const keep = TR_GROUPS[group] || null, rows = [];
   for (const e of Array.isArray(entries) ? entries : []) {
@@ -40,7 +40,7 @@ function trRows(entries, { users, group = "all", limit = 12, entities = null, na
     const t = trWhen(e.when); if (!Number.isFinite(t)) continue;
     const o = trOrigin(e, users);
     if (keep && !keep.includes(o.kind)) continue;
-    rows.push({ t, id: e.entity_id, name: e.name || names[e.entity_id] || e.entity_id, what: e.message || e.state || "", origin: o });
+    rows.push({ t, id: e.entity_id, name: names[e.entity_id] || e.name || e.entity_id, what: e.message || e.state || "", origin: o });
   }
   rows.sort((a, b) => b.t - a.t);
   return rows.slice(0, limit);
