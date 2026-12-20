@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+
+## [1.1.0] - 2026-12-20
 ### Added
 - Visual editor (`getConfigElement`, built on Home Assistant's `ha-form`): title, entities (multi-select), hours, rows, theme; labels in the 11 languages. No more YAML-only configuration. Tested against a stand-in `ha-form`; not yet exercised inside a live Home Assistant frontend.
 - `getStubConfig(hass)` pre-fills a freshly added card with real entities of the instance: a lock, a door / window / garage-door sensor and a person (when they exist and are not unavailable).
