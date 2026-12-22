@@ -1,6 +1,6 @@
 # SF Trace
 
-**Who (or what) just changed that?** A Lovelace card that answers the question every Home Assistant owner asks at least once a week: *"why did this turn off?"* It reads the logbook and tells you, for each change, whether it was **a person, an automation, a service call, another entity, or the device itself**.
+**Who (or what) just changed that?** A Lovelace card that answers the question every Home Assistant owner asks at least once a week: *"why did this turn off?"* It reads the logbook and tells you, for each change, whether it was **a person, an automation, another app, another entity, or the device itself**.
 
 [![HACS Default](https://img.shields.io/badge/HACS-default-41BDF5.svg)](https://hacs.xyz)
 [![Live demo](https://img.shields.io/badge/live-demo-00e5ff)](https://khrom06.github.io/SF-Trace/)
@@ -11,7 +11,7 @@
 <p align="center"><img src="assets/trace.gif" alt="SF Trace card: each change of an entity listed with who or what caused it (a person, an automation, a script)" width="460"></p>
 <p align="center"><sub>Animated with the real card and invented data ("Alex", fake sensors): not a real home. <a href="https://khrom06.github.io/SF-Trace/">Try it live</a>.</sub></p>
 
-Same HUD look as [SF Cards](https://github.com/khrom06/SF-Cards): the cards sit side by side on one dashboard.
+Same HUD look (a dark, glowing "cockpit screen") as [SF Cards](https://github.com/khrom06/SF-Cards): the cards sit side by side on one dashboard.
 
 > **Why this exists.** Home Assistant has long had a feature request for a "who changed this switch" sensor. The information is already there: every state change carries a *context* (user id, automation, service, triggering entity). SF Trace just reads it and shows it where you look.
 
@@ -70,7 +70,7 @@ limit: 12                       # rows shown (1–50)
 theme: auto                     # auto | dark | light
 ```
 
-**Look and motion.** Set on the card, or once for a whole dashboard in your Home Assistant theme (the same variables as SF Cards):
+**Look and motion.** Set on the card, which is the easiest. If you have your own Home Assistant theme file, you can set it there once for all the cards, with a line such as `sf-look: calm` (the same variables as SF Cards):
 
 | Option | Theme variable | Values |
 |---|---|---|
@@ -88,12 +88,12 @@ Each row shows the time, the entity, the new state, and a coloured chip:
 | **cyan** — a name | A person (or an integration user) called a service: `via light.turn_off` |
 | **amber** — an automation / script name | An automation or script did it (even when you started it, the automation wins) |
 | **amber** — an entity name | The change was caused by another entity's state change |
-| **violet** — `domain.service` | A service call with no user attached |
+| **violet** — `domain.service` | A command sent to Home Assistant that nobody signed (often another app) |
 | **grey** — *the device itself* | Nothing in Home Assistant asked for it: a physical switch, a thermostat's own logic, a sensor report |
 
 **Two things to know.**
 
-* **A change appears about 6 seconds later.** Home Assistant itself takes up to 5 seconds to write its logbook; the card waits for it.
+* **A change appears about 6 seconds later**, up to 15 or so when many things change at once. Home Assistant itself takes up to 5 seconds to write its logbook; the card waits for it.
 * **Sensors that measure a number are not shown** (temperature, power…): Home Assistant does not write them in its logbook. Trace what someone or something *does*: lights, switches, locks, doors, thermostats, shutters.
 
 Home Assistant forgets who asked for something after 5 seconds. A shutter closed from the app is therefore logged as *closing, by Alex*, then *closed, by the device itself*. The card gives the end of a movement (shutter, lock) to the author of its start.
