@@ -1,46 +1,44 @@
 # SF Trace
 
-**Who (or what) just changed that?** A Lovelace card that answers the question every Home Assistant owner asks at least once a week: *"why did this turn off?"* It reads the logbook and tells you, for each change, whether it was **a person, an automation, a service call, another entity, or the device itself**.
+**Who (or what) just changed that?** A Lovelace card that answers the question every Home Assistant owner asks at least once a week: *"why did this turn off?"* It reads the logbook and tells you, for each change, whether it was **a person, an automation, another app, another entity, or the device itself**.
 
 [![HACS Default](https://img.shields.io/badge/HACS-default-41BDF5.svg)](https://hacs.xyz)
 [![Live demo](https://img.shields.io/badge/live-demo-00e5ff)](https://khrom06.github.io/SF-Trace/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Add to HACS](https://img.shields.io/badge/HACS-open%20in%20HACS-00e5ff)](https://my.home-assistant.io/redirect/hacs_repository/?owner=khrom06&repository=SF-Trace&category=dashboard)
 
 <p align="center"><img src="assets/trace.png" alt="SF Trace card, dark and light" width="780"></p>
 
 <p align="center"><img src="assets/trace.gif" alt="SF Trace card: each change of an entity listed with who or what caused it (a person, an automation, a script)" width="460"></p>
 <p align="center"><sub>Animated with the real card and invented data ("Alex", fake sensors): not a real home. <a href="https://khrom06.github.io/SF-Trace/">Try it live</a>.</sub></p>
 
-Same HUD look as [SF Cards](https://github.com/khrom06/SF-Cards): the cards sit side by side on one dashboard.
+Same HUD look (a dark, glowing "cockpit screen") as [SF Cards](https://github.com/khrom06/SF-Cards): the cards sit side by side on one dashboard.
 
 > **Why this exists.** Home Assistant has long had a feature request for a "who changed this switch" sensor. The information is already there: every state change carries a *context* (user id, automation, service, triggering entity). SF Trace just reads it and shows it where you look.
 
-## Install
+## Installation
 
-**For whom?** Anyone running Home Assistant who has asked *"why did this light / heater / lock just change?"* and had to dig through the logbook to find out. You do not need to write any YAML: the card has a visual editor.
+### Home Assistant 2026.11 and later: Marketplace
 
-### Option A — Marketplace (Home Assistant 2026.11 and later) or HACS
-
-> On a Home Assistant older than 2026.11 there is no Marketplace: install **HACS** first (see [hacs.xyz](https://hacs.xyz)), then follow the same steps.
-
-SF Trace is in the default catalogue, so there is nothing to add by hand:
-
-1. Open **Marketplace** (or **HACS** on older versions).
-2. Search for **SF Trace** and click **Download** (or **Install**).
-3. **Reload your browser** (hard refresh, or close and reopen the Home Assistant app). Home Assistant loads the card for you.
+1. Open **Settings → Marketplace** and search for **SF Trace**.
+2. Open it and press **Install**.
+3. **Reload your browser** (or close and reopen the app). Home Assistant loads the card for you, and offers the updates in **Settings** like any other.
 
 [![Open in Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=khrom06&repository=SF-Trace&category=dashboard)
 
-Updates then show up like any other update in **Settings**.
+<details><summary>It is not in the list?</summary>
 
-<details><summary>Cannot find it in the Marketplace / HACS (older version, or not in your catalogue yet)? Add it as a custom repository</summary>
-
-Marketplace / HACS → ⋮ → *Custom repositories* → `https://github.com/khrom06/SF-Trace`, category **Dashboard**, then search for it and download as above.
+In the Marketplace, choose **Add from link** and paste `https://github.com/khrom06/SF-Trace`, category **Dashboard**. The Marketplace may ask you to connect a (free) GitHub account first.
 
 </details>
 
-If your dashboards are in YAML mode, add the resource yourself (the exact URL is shown in **Settings → Dashboards → ⋮ → Resources** once installed):
+### Older versions: HACS
+
+There is no Marketplace before 2026.11: install [HACS](https://hacs.xyz) first, then search for **SF Trace** there, press **Download** and reload the browser.
+
+<details><summary>By hand, or dashboards in YAML mode</summary>
+
+* **By hand:** download `sf-trace.js` from the [latest release](https://github.com/khrom06/SF-Trace/releases/latest), copy it to `/config/www/`, then **Settings → Dashboards → ⋮ → Resources → Add resource**: URL `/local/sf-trace.js`, type **JavaScript module**. Reload the browser.
+* **YAML mode:** the resource is not added for you. Add it yourself:
 
 ```yaml
 resources:
@@ -48,11 +46,7 @@ resources:
     type: module
 ```
 
-### Option B — manual
-
-1. Download `sf-trace.js` from the [latest release](https://github.com/khrom06/SF-Trace/releases/latest) (or from [`dist/`](dist)) and copy it to `/config/www/`.
-2. **Settings → Dashboards → ⋮ → Resources → Add resource**: URL `/local/sf-trace.js`, type **JavaScript module**.
-3. Reload your browser.
+</details>
 
 ### Add the card
 
@@ -62,7 +56,7 @@ Edit a dashboard → **Add card** → search for **SF Trace**. The new card arri
 
 ## Configuration
 
-The visual editor covers every option below. In YAML:
+The visual editor covers every option of this example. In YAML:
 
 ```yaml
 type: custom:sf-trace-card
@@ -76,6 +70,17 @@ limit: 12                       # rows shown (1–50)
 theme: auto                     # auto | dark | light
 ```
 
+**Look and motion.** Set on the card, which is the easiest. If you have your own Home Assistant theme file, you can set it there once for all the cards, with a line such as `sf-look: calm` (the same variables as SF Cards):
+
+| Option | Theme variable | Values |
+|---|---|---|
+| `theme` | `--sf-theme` | `auto` (default), `dark`, `light` |
+| `look` | `--sf-look` | `hud` (default), `calm` (no glow, no corner brackets) |
+| `accent` | `--sf-accent` | `cyan` (default), `amber`, `green`, `pink`, `red` or `#rrggbb` |
+| `motion` | `--sf-motion` | `off` stops every animation (your device's *reduce motion* setting is followed anyway) |
+
+Numbers and times follow your Home Assistant profile (decimal comma, 12 or 24 hours).
+
 Each row shows the time, the entity, the new state, and a coloured chip:
 
 | Chip | Meaning |
@@ -83,8 +88,15 @@ Each row shows the time, the entity, the new state, and a coloured chip:
 | **cyan** — a name | A person (or an integration user) called a service: `via light.turn_off` |
 | **amber** — an automation / script name | An automation or script did it (even when you started it, the automation wins) |
 | **amber** — an entity name | The change was caused by another entity's state change |
-| **violet** — `domain.service` | A service call with no user attached |
+| **violet** — `domain.service` | A command sent to Home Assistant that nobody signed (often another app) |
 | **grey** — *the device itself* | Nothing in Home Assistant asked for it: a physical switch, a thermostat's own logic, a sensor report |
+
+**Two things to know.**
+
+* **A change appears about 6 seconds later**, up to 15 or so when many things change at once. Home Assistant itself takes up to 5 seconds to write its logbook; the card waits for it.
+* **Sensors that measure a number are not shown** (temperature, power…): Home Assistant does not write them in its logbook. Trace what someone or something *does*: lights, switches, locks, doors, thermostats, shutters.
+
+Home Assistant forgets who asked for something after 5 seconds. A shutter closed from the app is therefore logged as *closing, by Alex*, then *closed, by the device itself*. The card gives the end of a movement (shutter, lock) to the author of its start.
 
 Filter buttons narrow the list to *People*, *Automations* or *Devices*. Tap a row for the usual more-info dialog.
 
@@ -104,26 +116,32 @@ Languages: en, fr, es, de, nl, it, pt, pl, ru, zh, ar (right-to-left for Arabic)
 
 | Symptom | What to do |
 |---|---|
-| **"Custom element doesn't exist: sf-trace-card"** | The file is not loaded. Check **Settings → Dashboards → ⋮ → Resources**: there must be a resource ending in `sf-trace.js`, type **JavaScript module** (the Marketplace / HACS adds it for you, unless your dashboards are in YAML mode). Then reload the browser. |
+| **"Custom element doesn't exist: sf-trace-card"** | The file is not loaded. Check **Settings → Dashboards → ⋮ → Resources**: there must be a resource ending in `sf-trace.js`, type **JavaScript module** (added for you, unless your dashboards are in YAML mode). Then reload the browser. |
 | The card still looks old after an update | Hard refresh (Ctrl+F5). In the mobile app: **Settings → Companion app → Debugging → Reset frontend cache** (*Troubleshooting* on Android; the label can vary with the app version). |
 | **"Entity not found: x"** | The id in `entities:` does not exist (typo, renamed or removed entity). Copy the exact id from *Settings → Devices & services → Entities*. |
 | The card only asks you to choose what to trace | `entities:` is empty. Add at least one entity in the editor. |
-| "No change in the last 24 h" | The entity really did not change in that window. Raise `hours` (up to 168). |
-| "Could not read the logbook" | The **Logbook** integration is disabled or Home Assistant is restarting. Check that *Logbook* shows up in the sidebar and reload. |
+| "No change in the last 24 h" | The entity did not change in that window, or it is a sensor that measures a number (not in the logbook, see above). Raise `hours` (up to 168). |
+| "Could not read the logbook" | The **Logbook** integration is disabled or Home Assistant is restarting. The card tries again every minute. If it lasts, check that *Logbook* shows up in the sidebar. |
 | People show as "someone" | Only administrators can list every user. People who have a `person.*` entity linked to their user always show by name. |
 | Two versions load (console warning "already loaded") | You declared the resource twice (Marketplace / HACS **and** a manual file). Remove the duplicate under *Resources*. |
 
 ## Safe by design
 
-* One logbook query on load, then **at most one every 15 s**, and only after a watched entity actually changed. A busy instance cannot turn it into a query storm (tested: 100 state changes → 0 extra queries inside the window).
+* One logbook query on load, then **at most one every 15 s**, and only after a watched entity actually changed (one a minute after an error). A busy instance cannot turn it into a query storm (tested: 100 state changes → 0 extra queries inside the window).
 * It never writes anything and never calls a service.
 * Names, ids, states and every value coming from Home Assistant are HTML-escaped, attributes included. The card shows no image, so no request ever leaves your home through it.
 * Touch targets are at least 44 px high, text is at least 12 px, and the colours keep a contrast of at least 4.5:1 in both themes (all checked by the tests); every row and button has an accessible name.
 
+## Uninstall
+
+1. Remove the card from your dashboards.
+2. **Settings → Marketplace → SF Trace → ⋮ → Remove** (or the same in HACS). If you installed the file by hand, delete it from `/config/www/` and remove its line in **Settings → Dashboards → ⋮ → Resources**.
+3. Reload the browser. Nothing else is left behind: the card stores nothing in Home Assistant.
+
 ## Tests
 
 ```bash
-./test/run.sh   # build check + lint + 982 render checks in headless Chrome, including a real logbook entry shape
+./test/run.sh   # build check + lint + about 1,000 render checks in headless Chrome, including a real logbook entry shape
 ```
 
 ---

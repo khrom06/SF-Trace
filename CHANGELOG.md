@@ -1,6 +1,25 @@
 # Changelog
 
 ## [Unreleased]
+### What you need to do
+Nothing. Update, then reload the browser. Your cards keep their settings.
+
+### Fixed
+- **The latest change could be missing.** Home Assistant writes its logbook up to 5 seconds late and the card read it at once. It now waits 6 seconds.
+- **A shutter or a lock operated from the app was attributed to "the device itself"** at the end of its movement. The end now has the same author as the start.
+- After an error, the card tries again every minute (it waited for the next change), and no longer says "No change" when it could not read the logbook.
+- Rows older than `hours` no longer stay on screen.
+- With a large font, the state was cut: rows now wrap.
+- Numbers, durations and hours follow your Home Assistant profile (decimal comma, translated units, 12 / 24 h).
+- The keyboard focus stays where it was when the card updates, and a warning already on screen is not read out again by screen readers.
+
+### Added
+- `look: calm`, `accent` and `motion: off`, on the card or for a whole dashboard with the theme variables of SF Cards (`--sf-theme`, `--sf-look`, `--sf-accent`, `--sf-motion`).
+- The description in the card picker is translated, with a link to the documentation; the card gives its size to the *Sections* layout.
+- README: installation for the Marketplace of 2026.11, uninstall. `SECURITY.md`.
+
+### Maintenance
+- GitHub Actions pinned to a commit, kept up to date by Dependabot; the duplicate HACS workflow is removed.
 
 ## [1.1.0] - 2026-12-20
 ### Added
