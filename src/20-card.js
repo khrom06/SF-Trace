@@ -59,14 +59,14 @@ class SFTraceCard extends SFCard {
   static async getConfigElement() { await sfLoadHaForm(); return document.createElement("sf-trace-card-editor"); }
   normalize(c) {
     const list = [].concat(c.entities || [], c.entity || []).filter((x) => typeof x === "string");
-    this._group = "all"; this._events = []; this._error = false; this._inflight = false; this._dirty = true; this._last = 0; this._extraUsers = null; this._adminTried = false; this._wait = TR_MIN_INTERVAL; clearTimeout(this._later); this._later = null;
+    this._group = "all"; this._events = []; this._error = false; this._inflight = false; this._dirty = true; this._trSig = null; this._changeAt = 0; this._dirtyAt = 0; this._last = 0; this._extraUsers = null; this._adminTried = false; this._wait = TR_MIN_INTERVAL; clearTimeout(this._later); this._later = null;
     return { ...c, entities: list, hours: Math.min(168, Math.max(1, sfNum(c.hours, 24))), limit: Math.max(1, Math.min(50, Math.round(sfNum(c.limit, 12)))) };
   }
   get tick() { return 15000; }
   signature() {
     const st = this._hass ? this._hass.states : {};
     const s = this._cfg.entities.map((id) => id + ":" + (st[id] ? st[id].last_changed : "-")).join("|");
-    if (s !== this._trSig) { this._trSig = s; this._dirty = true; }   // a watched entity changed -> logbook is worth re-reading (throttled)
+    if (s !== this._trSig) { const now = Date.now(), first = !this._trSig; this._trSig = s; this._changeAt = first && now - this._newest() > TR_SETTLE ? 0 : now; if (!this._dirty || !this._dirtyAt) this._dirtyAt = this._changeAt; this._dirty = true; }   // a watched entity changed -> logbook is worth re-reading (throttled)
     return s;
   }
   title() { return this._cfg.title || sfT(TR_I18N, this._lang(), "title"); }
@@ -76,11 +76,12 @@ class SFTraceCard extends SFCard {
   _newest() { const st = this._hass.states || {}; return Math.max(0, ...this._cfg.entities.map((id) => (st[id] && Date.parse(st[id].last_changed)) || 0)); }
   _maybeFetch() {
     if (!this._cfg || !this._hass || this._inflight || !this._dirty || !this._cfg.entities.length) return;
-    const now = Date.now(), fresh = this._newest() + TR_SETTLE;
-    // The first reading is immediate; the others wait for the logbook to be written, and are never closer than TR_MIN_INTERVAL.
-    const due = this._last ? Math.max(this._last + this._wait, Math.min(fresh, now + TR_SETTLE)) : now;
+    const now = Date.now();
+    // The first reading is immediate; the others wait for the logbook to be written (counted from the first change not read yet, on this browser's clock: later
+    // changes never put it off), and are never closer than TR_MIN_INTERVAL.
+    const due = this._last ? Math.max(this._last + this._wait, (this._dirtyAt || 0) + TR_SETTLE) : now;
     if (due > now) { if (!this._later && this.isConnected) this._later = setTimeout(() => { this._later = null; this._maybeFetch(); }, due - now + 20); return; }
-    this._inflight = true; this._dirty = fresh > now; this._last = now; this._wait = TR_MIN_INTERVAL;   // a change that is too recent to be in the logbook: read again
+    this._inflight = true; this._dirty = (this._changeAt || 0) + TR_SETTLE > now; this._dirtyAt = this._dirty ? this._changeAt : 0; this._last = now; this._wait = TR_MIN_INTERVAL;   // a change that is too recent to be in the logbook: read again
     const end = new Date(), start = new Date(end.getTime() - this._cfg.hours * 3600e3);
     const h = this._hass;
     const users = !this._adminTried && h.callWS ? (this._adminTried = true, Promise.resolve().then(() => h.callWS({ type: "config/auth/list" })).then((l) => { const m = {}; for (const u of l || []) m[u.id] = u.name; this._extraUsers = m; }).catch(() => {})) : Promise.resolve();
