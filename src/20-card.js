@@ -44,6 +44,8 @@ const TR_I18N = {
         welcome: "اختر ما تريد تتبعه: أضف في محرر البطاقة الكيانات (قفل، باب، ضوء…) التي تريد معرفة سبب تغيّرها.", missing: "الكيان غير موجود: {id}",
         ed_title: "العنوان", ed_entities: "الكيانات المراد تتبعها", ed_hours: "ساعات للرجوع", ed_limit: "عدد الصفوف", ed_theme: "السمة", ed_auto: "تلقائي", ed_dark: "داكن", ed_light: "فاتح" },
 };
+const TR_SETTLE = 6000;          // Home Assistant writes a change to its logbook up to 5 s later: reading at once would miss it
+const TR_RETRY = 60000;          // after a failed reading
 const TR_MIN_INTERVAL = 15000;   // never query the logbook more often than this, however many state changes arrive
 
 class SFTraceCard extends SFCard {
@@ -57,41 +59,47 @@ class SFTraceCard extends SFCard {
   static async getConfigElement() { await sfLoadHaForm(); return document.createElement("sf-trace-card-editor"); }
   normalize(c) {
     const list = [].concat(c.entities || [], c.entity || []).filter((x) => typeof x === "string");
-    this._group = "all"; this._events = []; this._error = false; this._inflight = false; this._dirty = true; this._last = 0; this._extraUsers = null; this._adminTried = false;
+    this._group = "all"; this._events = []; this._error = false; this._inflight = false; this._dirty = true; this._last = 0; this._extraUsers = null; this._adminTried = false; this._wait = TR_MIN_INTERVAL; clearTimeout(this._later); this._later = null;
     return { ...c, entities: list, hours: Math.min(168, Math.max(1, sfNum(c.hours, 24))), limit: Math.max(1, Math.min(50, Math.round(sfNum(c.limit, 12)))) };
   }
   get tick() { return 15000; }
   signature() {
     const st = this._hass ? this._hass.states : {};
-    const s = this._cfg.entities.map((id) => id + ":" + (st[id] ? st[id].last_changed : "-")).join("|") + this._theme();
+    const s = this._cfg.entities.map((id) => id + ":" + (st[id] ? st[id].last_changed : "-")).join("|");
     if (s !== this._trSig) { this._trSig = s; this._dirty = true; }   // a watched entity changed -> logbook is worth re-reading (throttled)
     return s;
   }
   title() { return this._cfg.title || sfT(TR_I18N, this._lang(), "title"); }
   _draw() { this._maybeFetch(); super._draw(); }
+  disconnectedCallback() { super.disconnectedCallback(); clearTimeout(this._later); this._later = null; }
+  // The newest change of the watched entities (ms), 0 when there is none.
+  _newest() { const st = this._hass.states || {}; return Math.max(0, ...this._cfg.entities.map((id) => (st[id] && Date.parse(st[id].last_changed)) || 0)); }
   _maybeFetch() {
     if (!this._cfg || !this._hass || this._inflight || !this._dirty || !this._cfg.entities.length) return;
-    if (Date.now() - this._last < TR_MIN_INTERVAL) return;
-    this._inflight = true; this._dirty = false; this._last = Date.now();
+    const now = Date.now(), fresh = this._newest() + TR_SETTLE;
+    // The first reading is immediate; the others wait for the logbook to be written, and are never closer than TR_MIN_INTERVAL.
+    const due = this._last ? Math.max(this._last + this._wait, Math.min(fresh, now + TR_SETTLE)) : now;
+    if (due > now) { if (!this._later && this.isConnected) this._later = setTimeout(() => { this._later = null; this._maybeFetch(); }, due - now + 20); return; }
+    this._inflight = true; this._dirty = fresh > now; this._last = now; this._wait = TR_MIN_INTERVAL;   // a change that is too recent to be in the logbook: read again
     const end = new Date(), start = new Date(end.getTime() - this._cfg.hours * 3600e3);
     const h = this._hass;
     const users = !this._adminTried && h.callWS ? (this._adminTried = true, Promise.resolve().then(() => h.callWS({ type: "config/auth/list" })).then((l) => { const m = {}; for (const u of l || []) m[u.id] = u.name; this._extraUsers = m; }).catch(() => {})) : Promise.resolve();
     users.then(() => h.callWS({ type: "logbook/get_events", start_time: start.toISOString(), end_time: end.toISOString(), entity_ids: this._cfg.entities }))
       .then((ev) => { this._events = Array.isArray(ev) ? ev : []; this._error = false; })
-      .catch(() => { this._error = true; })
-      .finally(() => { this._inflight = false; super._draw(); });
+      .catch(() => { this._error = true; this._dirty = true; this._wait = TR_RETRY; })
+      .finally(() => { this._inflight = false; super._draw(); this._maybeFetch(); });
   }
   get css() { return `
     .flt { display:flex; flex-wrap:wrap; gap:6px; margin:-4px 0 10px; } .flt button { font-size:12px; min-height:44px; padding:3px 14px; border-radius:22px; }
     .flt button.on { background:rgb(var(--sf-cyan-rgb) / .28); border-color:var(--sf-cyan); color:var(--sf-strong); }
-    .row { display:grid; grid-template-columns:minmax(76px,max-content) 1fr auto; gap:4px 10px; align-items:center; padding:8px 4px; min-height:44px; border-top:1px solid rgb(var(--sf-cyan-rgb) / .12); }
+    .row { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; padding:8px 4px; min-height:44px; border-top:1px solid rgb(var(--sf-cyan-rgb) / .12); }
     .row:first-of-type { border-top:0; } .row:hover { background:rgb(var(--sf-cyan-rgb) / .06); }
-    .t { color:var(--sf-dim); font-size:12px; line-height:1.3; white-space:nowrap; } .t b { display:block; color:var(--sf-text); font-weight:400; font-size:13px; }
-    .nm { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--sf-strong); } .nm small { color:var(--sf-dim); font-size:12px; margin-inline-start:6px; }
+    .t { min-width:76px; color:var(--sf-dim); font-size:12px; line-height:1.3; white-space:nowrap; } .t b { display:block; color:var(--sf-text); font-weight:400; font-size:13px; }
+    .nm { flex:1 1 9em; min-width:0; overflow-wrap:anywhere; color:var(--sf-strong); }   /* wraps with a large font: the state is never cut */ .nm small { color:var(--sf-dim); font-size:12px; margin-inline-start:6px; }
     /* The chip text stays on the main text colour (readable on both themes); the origin kind is carried by the border and a light tint. */
-    .who { --k:var(--sf-cyan-rgb); font-size:12px; padding:3px 10px; border-radius:20px; color:var(--sf-text); border:1px solid rgb(var(--k)); background:rgb(var(--k) / .14); white-space:nowrap; max-width:46vw; overflow:hidden; text-overflow:ellipsis; }
+    .who { --k:var(--sf-cyan-rgb); font-size:12px; padding:3px 10px; border-radius:20px; color:var(--sf-text); border:1px solid rgb(var(--k)); background:rgb(var(--k) / .14); white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
     .who.automation, .who.entity { --k:var(--sf-amber-rgb); } .who.service { --k:var(--sf-violet-rgb); } .who.device { --k:var(--sf-fg-rgb); background:transparent; border-style:dashed; }
-    .det { grid-column:2 / 4; color:var(--sf-dim); font-size:12px; line-height:1.5; margin-top:-2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .det { flex:1 1 100%; padding-inline-start:86px; color:var(--sf-dim); font-size:12px; line-height:1.5; margin-top:-2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .err { margin:0 0 8px; }
     .empty { font-size:13px; line-height:1.5; }`; }
   body() {
@@ -102,18 +110,18 @@ class SFTraceCard extends SFCard {
     const users = trUsers(states, this._extraUsers, nameOf);
     const names = {}; for (const id of c.entities) { const s = states[id]; if (s) names[id] = nameOf(s, id); }
     const missing = hass ? c.entities.filter((id) => !states[id]) : [];
-    const rows = trRows(this._events, { users, group: this._group, limit: c.limit, entities: new Set(c.entities), names });
+    const rows = trRows(this._events, { users, group: this._group, limit: c.limit, entities: new Set(c.entities), names, since: Date.now() - c.hours * 3600e3 });
     const now = Date.now();
     let h = `<div class="flt" role="group" aria-label="${sfEsc(this.title())}">${["all", "people", "automations", "devices"].map((g) => `<button data-act="grp" data-g="${g}" class="${this._group === g ? "on" : ""}" aria-pressed="${this._group === g ? "true" : "false"}">${sfEsc(t(g))}</button>`).join("")}</div>`;
     if (this._error) h += `<div class="err" role="alert">${sfEsc(t("err"))}</div>`;
     for (const id of missing.slice(0, 5)) h += `<div class="err" role="alert">${sfEsc(t("missing", { id }))}</div>`;
     if (missing.length > 5) h += `<div class="err">+${sfEsc(String(missing.length - 5))}</div>`;
-    if (!rows.length) return h + (missing.length === c.entities.length ? "" : `<div class="empty">${sfEsc(this._inflight && !this._events.length ? t("loading") : t("none", { h: c.hours }))}</div>`);
+    if (!rows.length) return h + (missing.length === c.entities.length || (this._error && !this._events.length) ? "" : `<div class="empty">${sfEsc(this._inflight && !this._events.length ? t("loading") : t("none", { h: c.hours }))}</div>`);
     for (const r of rows) {
       const o = r.origin, d = new Date(r.t);
       const label = o.kind === "device" ? t("device") : o.kind === "user" && o.unknown ? t("user") : o.label;
-      const hh = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-      const ago = t("ago", { age: sfAge((now - r.t) / 1000) });
+      const hh = sfHm(d.getHours(), d.getMinutes(), hass);
+      const ago = t("ago", { age: sfAge((now - r.t) / 1000, L) });
       h += `<div class="row" data-act="info" data-id="${sfEsc(r.id)}" role="button" tabindex="0" aria-label="${sfEsc(`${r.name} ${r.what}, ${label}${o.detail ? " (" + o.detail + ")" : ""}, ${hh}, ${ago}`)}">
         <span class="t"><b>${sfEsc(hh)}</b>${sfEsc(ago)}</span>
         <span class="nm">${sfEsc(r.name)}<small>${sfEsc(r.what)}</small></span><span class="who ${sfEsc(o.kind)}" title="${sfEsc(o.detail)}">${sfEsc(label)}</span>
@@ -126,5 +134,5 @@ class SFTraceCard extends SFCard {
     else if (el.dataset.act === "grp") { this._group = el.dataset.g; super._draw(); }
   }
 }
-sfRegister("sf-trace-card", SFTraceCard, "SF Trace", "Shows who or what changed an entity: a person, an automation, a service call, or the device itself.");
-window.__sfTrace = { i18n: TR_I18N, origin: trOrigin, rows: trRows, users: trUsers, when: trWhen, name: sfName };   // exposed for the test page only
+sfRegister("sf-trace-card", SFTraceCard, "SF Trace", { en: "Who or what changed an entity: a person, an automation, or the device itself.", fr: "Qui ou quoi a changé une entité : une personne, une automatisation ou l'appareil lui-même.", de: "Wer oder was eine Entität geändert hat: eine Person, eine Automation oder das Gerät selbst.", es: "Quién o qué cambió una entidad: una persona, una automatización o el propio dispositivo.", nl: "Wie of wat een entiteit heeft gewijzigd: een persoon, een automatisering of het apparaat zelf.", it: "Chi o cosa ha cambiato un'entità: una persona, un'automazione o il dispositivo stesso.", pt: "Quem ou o que alterou uma entidade: uma pessoa, uma automação ou o próprio dispositivo.", pl: "Kto lub co zmieniło encję: osoba, automatyzacja lub samo urządzenie.", ru: "Кто или что изменило сущность: человек, автоматизация или само устройство.", zh: "是谁或什么改变了实体：人员、自动化或设备自身。", ar: "من أو ما الذي غيّر الكيان: شخص أو أتمتة أو الجهاز نفسه." });
+window.__sfTrace = { i18n: TR_I18N, origin: trOrigin, rows: trRows, users: trUsers, when: trWhen, name: sfName, age: sfAge };   // exposed for the test page only

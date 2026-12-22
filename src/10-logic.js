@@ -31,14 +31,22 @@ function trUsers(states, extra, nameOf) {
 
 const TR_GROUPS = { all: null, people: ["user"], automations: ["automation", "entity"], devices: ["device", "service"] };
 
+// Home Assistant forgets who asked after 5 seconds: a shutter closed from the app is logged "closing, by Alex" then "closed, by the device itself".
+// The end of a movement is given the author of its start (same entity, at most 5 minutes before).
+const TR_MOVES = { closed: ["closing"], open: ["opening", "unlocking"], locked: ["locking"], unlocked: ["unlocking"] };
+function trAuthor(list, i, users) {
+  const e = list[i].e, own = trOrigin(e, users), from = own.kind === "device" && TR_MOVES[e.state]; if (!from) return own;
+  for (let k = i - 1; k >= 0; k--) { const p = list[k]; if (p.e.entity_id !== e.entity_id) continue; return from.includes(p.e.state) && list[i].t - p.t <= 300e3 ? trOrigin(p.e, users) : own; }
+  return own;
+}
+
 // entries -> rows (newest first), filtered by group, capped. `names` (from the live entity, via sfName) wins over the name stored in the logbook entry.
-function trRows(entries, { users, group = "all", limit = 12, entities = null, names = {} }) {
+function trRows(entries, { users, group = "all", limit = 12, entities = null, names = {}, since = 0 }) {
   const keep = TR_GROUPS[group] || null, rows = [];
-  for (const e of Array.isArray(entries) ? entries : []) {
-    if (!e || !e.entity_id) continue;
-    if (entities && !entities.has(e.entity_id)) continue;
-    const t = trWhen(e.when); if (!Number.isFinite(t)) continue;
-    const o = trOrigin(e, users);
+  const list = (Array.isArray(entries) ? entries : []).filter((e) => e && e.entity_id && (!entities || entities.has(e.entity_id))).map((e) => ({ e, t: trWhen(e.when) })).filter((x) => Number.isFinite(x.t)).sort((a, b) => a.t - b.t);
+  for (let i = 0; i < list.length; i++) {
+    const { e, t } = list[i]; if (t < since) continue;
+    const o = trAuthor(list, i, users);
     if (keep && !keep.includes(o.kind)) continue;
     rows.push({ t, id: e.entity_id, name: names[e.entity_id] || e.name || e.entity_id, what: e.message || e.state || "", origin: o });
   }
