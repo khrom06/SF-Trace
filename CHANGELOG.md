@@ -1,6 +1,10 @@
 # Changelog
 
 ## [Unreleased]
+
+## [1.2.0] - 2026-12-22
+**The latest change is always there, and what you do from the app is credited to you.**
+
 ### What you need to do
 Nothing. Update, then reload the browser. Your cards keep their settings.
 
