@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" x="0" y="0" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="SF Trace logo"><defs><linearGradient id="gSFTrace" gradientUnits="userSpaceOnUse" x1="120" y1="110" x2="392" y2="402"><stop offset="0" stop-color="#a8ffcf"/><stop offset="1" stop-color="#00d27a"/></linearGradient>
+<linearGradient id="bSFTrace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14284d"/><stop offset=".55" stop-color="#091429"/><stop offset="1" stop-color="#050a16"/></linearGradient>
+<radialGradient id="hSFTrace" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#00d27a" stop-opacity=".34"/><stop offset="1" stop-color="#00d27a" stop-opacity="0"/></radialGradient></defs>
+<rect x="8" y="8" width="496" height="496" rx="124" fill="url(#bSFTrace)"/><circle cx="256" cy="256" r="236" fill="url(#hSFTrace)"/>
+<rect x="12" y="12" width="488" height="488" rx="120" fill="none" stroke="#a8ffcf" stroke-opacity=".28" stroke-width="6"/>
+
+ <g fill="none" stroke="url(#gSFTrace)" stroke-width="26" stroke-linecap="round">
+ <path d="M124 268 V244 A132 132 0 0 1 388 244 V292"/>
+ <path d="M172 330 C176 304 174 280 174 246 A82 82 0 0 1 338 246 C338 300 334 336 322 372"/>
+ <path d="M208 382 C224 340 224 300 224 248 A32 32 0 0 1 288 248 C288 306 284 350 268 398"/></g>
+ <circle cx="136" cy="330" r="18" fill="url(#gSFTrace)"/></svg>

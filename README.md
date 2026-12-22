@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.png" alt="SF Trace logo" width="128"></p>
+
 # SF Trace
 
 **Who (or what) just changed that?** A Lovelace card that answers the question every Home Assistant owner asks at least once a week: *"why did this turn off?"* It reads the logbook and tells you, for each change, whether it was **a person, an automation, another app, another entity, or the device itself**.
