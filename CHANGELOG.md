@@ -12,6 +12,7 @@ Nothing. Update, then reload the browser. Your cards keep their settings.
 - With a large font, the state was cut: rows now wrap.
 - Numbers, durations and hours follow your Home Assistant profile (decimal comma, translated units, 12 / 24 h).
 - The keyboard focus stays where it was when the card updates, and a warning already on screen is not read out again by screen readers.
+- In Arabic, durations such as "5 h 11" were written in the wrong order.
 
 ### Added
 - `look: calm`, `accent` and `motion: off`, on the card or for a whole dashboard with the theme variables of SF Cards (`--sf-theme`, `--sf-look`, `--sf-accent`, `--sf-motion`).
