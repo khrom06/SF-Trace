@@ -107,16 +107,16 @@
   const ed = document.createElement("sf-trace-card-editor"); document.body.appendChild(ed); ed.hass = hass([]); ed.setConfig({ entity: "light.a", hours: 6, title: "", theme: "light", language: "fr" });
   const fm = ed.shadowRoot.querySelector("ha-form");
   const flat = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a < b ? -1 : 1));
-  eq(flat(fm.data), flat({ entities: ["light.a"], theme: "light", hours: 6, title: "" }), "editor: data, `entity` folded into entities");
+  eq(flat(fm.data), flat({ entities: ["light.a"], hours: 6, title: "" }), "editor: data, `entity` folded into entities");
   const sel = (n) => { const f = (a) => a.flatMap((s) => s.schema ? f(s.schema) : [s]); return f(fm.schema).find((s) => s.name === n); };
   check(sel("entities").selector.entity.multiple === true, "editor: multiple entity picker"); eq([sel("hours").selector.number.min, sel("hours").selector.number.max], [1, 168], "editor: hours range");
-  eq([sel("limit").selector.number.min, sel("limit").selector.number.max], [1, 50], "editor: limit range"); eq(sel("theme").selector.select.options.map((o) => o.value), ["auto", "dark", "light"], "editor: themes");
-  eq(fm.computeLabel({ name: "hours" }), "Heures à remonter", "editor: labels follow the language"); eq(sel("theme").selector.select.options[0].label, "Automatique", "editor: option labels translated");
+  eq([sel("limit").selector.number.min, sel("limit").selector.number.max], [1, 50], "editor: limit range");
+  eq(fm.computeLabel({ name: "hours" }), "Heures à remonter", "editor: labels follow the language");
   let bubbled = false, out; document.body.addEventListener("value-changed", () => { bubbled = true; }); ed.addEventListener("config-changed", (e) => { out = e.detail.config; });
-  fm.dispatchEvent(new CustomEvent("value-changed", { bubbles: true, composed: true, detail: { value: { entities: ["lock.x", 3], hours: 12, limit: "", theme: "auto", title: "T" } } }));
-  eq(flat(out), flat({ hours: 12, language: "fr", entities: ["lock.x"], title: "T" }), "editor: emitted config (auto theme and empty fields dropped, single entity key gone)");
+  fm.dispatchEvent(new CustomEvent("value-changed", { bubbles: true, composed: true, detail: { value: { entities: ["lock.x", 3], hours: 12, limit: "", title: "T" } } }));
+  eq(flat(out), flat({ hours: 12, language: "fr", theme: "light", entities: ["lock.x"], title: "T" }), "editor: emitted config (the theme is left alone, empty fields dropped, single entity key gone)");
   check(!bubbled, "editor: value-changed does not leak out of the editor");
-  fm.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { entities: [], theme: "dark" } } })); eq(out.entities, [], "editor: empty list stays an (empty) list"); eq(out.theme, "dark", "editor: dark theme kept");
+  fm.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { entities: [] } } })); eq(out.entities, [], "editor: empty list stays an (empty) list"); eq(out.theme, "light", "editor: theme kept");
   check((await Card.getConfigElement()) instanceof customElements.get("sf-trace-card-editor"), "getConfigElement returns the editor");
 
   // --- hostile data never becomes markup, whatever the attribute or text it lands in ---

@@ -69,17 +69,25 @@ entities:                       # what to trace: entity ids (or use `entity:` fo
   - switch.towel_heater
 hours: 24                       # how far back to read the logbook (1–168)
 limit: 12                       # rows shown (1–50)
-theme: auto                     # auto | dark | light
+theme: auto                     # see "Colours and style" below
 ```
 
-**Look and motion.** Set on the card, which is the easiest. If you have your own Home Assistant theme file, you can set it there once for all the cards, with a line such as `sf-look: calm` (the same variables as SF Cards):
+**Colours and style.** Edit the card, open **Colours and style** at the top: dark, light, the colours of Home Assistant or your own two colours, and three styles (Neon, Calm, Glass). Nothing to write.
+
+- **All your SF cards at once:** press **Use this look for all my SF cards** (administrators only), then press it again to confirm. SF Cards and the other SF projects follow too, once updated.
+- **One card only:** choose what you want and save. What is written on a card always wins.
+- **Glass** lets the background of the dashboard show through. It looks best with a background picture. If a tablet gets slow, choose **Calm**.
+
+In YAML, or in your own Home Assistant theme file (a line such as `sf-look: calm`):
 
 | Option | Theme variable | Values |
 |---|---|---|
-| `theme` | `--sf-theme` | `auto` (default), `dark`, `light` |
-| `look` | `--sf-look` | `hud` (default), `calm` (no glow, no corner brackets) |
-| `accent` | `--sf-accent` | `cyan` (default), `amber`, `green`, `pink`, `red` or `#rrggbb` |
-| `motion` | `--sf-motion` | `off` stops every animation (your device's *reduce motion* setting is followed anyway) |
+| `theme` | `--sf-theme` | `auto` (follows Home Assistant, what you get if you choose nothing), `dark`, `light`, `ha` (the colours of Home Assistant), `custom` (your colours) |
+| `background` | `--sf-background` | with `custom`: `"#rrggbb"` |
+| `accent` | `--sf-accent` | `cyan` (default), `amber`, `green`, `pink`, `red` or `"#rrggbb"` |
+| `look` | `--sf-look` | neon if you choose nothing, `calm` (no glow, no corner brackets), `glass` |
+| `glass` | `--sf-glass` | with `look: glass`: `frosted`, `balanced` (default), `clear` |
+| `motion` | `--sf-motion` | `"off"` stops every animation (your device's *reduce motion* setting is followed anyway). Not in the visual editor |
 
 Numbers and times follow your Home Assistant profile (decimal comma, 12 or 24 hours).
 
